@@ -7,17 +7,24 @@ project:
     - path: .
       role: bot
 
+# Commands matching scripts/verify-local.sh. Requires GVS_CORE_DIR pointing to gvs-core-bot.
+# docker_build and walkthrough require Docker. This is a copy-only bot pack; runtime
+# dependencies are managed by Core, so there is no dependency audit for this repo.
 commands:
   install: ""
   lint: ruff check bot scripts tests
   typecheck: python -m compileall -q bot scripts tests
-  test: pytest -q --ignore=tests/e2e tests
+  shellcheck: shellcheck scripts/*.sh
+  core_lint: cd "$GVS_CORE_DIR" && python -m core.config.lint "$OLDPWD/bot"
+  test: pytest -q -p no:cacheprovider --ignore=tests/e2e tests
   e2e: GVS_E2E_REQUIRED=1 pytest tests/e2e -q -p no:cacheprovider -rs
+  docker_build: docker build -q -f bot/Dockerfile -t manuals-expert-bot:verify .
+  walkthrough: scripts/manuals-expert-steps.sh manuals-expert-bot:verify
+  secrets: gitleaks dir . --redact --no-banner
+  semgrep: semgrep scan --config p/ci --error --quiet --metrics=off --disable-version-check
   build: ""
   coverage: ""
-  audit: semgrep scan --config p/ci --error --quiet --metrics=off --disable-version-check
-  secrets: gitleaks detect --redact --no-banner
-  shellcheck: shellcheck scripts/*.sh
+  audit: ""
 
 intake:
   mode: manual
