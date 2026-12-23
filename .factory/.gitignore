@@ -1,0 +1,3 @@
+# The factory's own state: work items, telemetry and the board. It never goes into version control;
+# the harness keeps it durable (see HARNESS.md). Set FACTORY_STATE_DIR to keep it elsewhere.
+state/
