@@ -1,0 +1,105 @@
+# gvs-factory project profile. Written by /factory-initialize; change it with /factory-update.
+version: 1
+
+project:
+  name: Manuals Expert Bot
+  repos:
+    - path: .
+      role: bot
+
+# Commands matching scripts/verify-local.sh. build requires Docker.
+# audit checks tests/e2e/requirements.txt (the only deps this repo declares).
+# lint clones Core into .e2e/core if GVS_CORE_DIR is unset (same as the e2e fixture).
+commands:
+  install: ""
+  lint: CORE=${GVS_CORE_DIR:-.e2e/core}; [ -d "$CORE/core" ] || (git clone -q https://github.com/goldvalleysolutions/gvs-core-bot.git "$CORE" && git -C "$CORE" checkout -q a04a7361718f7c02cf5d8913d4ceb45a77bfc75b); ruff check bot scripts tests && shellcheck scripts/*.sh && (cd "$CORE" && python3 -m core.config.lint "$OLDPWD/bot")
+  typecheck: python -m compileall -q bot scripts tests
+  test: pytest -q -p no:cacheprovider --ignore=tests/e2e tests
+  e2e: GVS_E2E_REQUIRED=1 pytest tests/e2e -q -p no:cacheprovider -rs
+  build: docker build -q -f bot/Dockerfile -t manuals-expert-bot:verify . && scripts/manuals-expert-steps.sh manuals-expert-bot:verify
+  coverage: ""
+  audit: pip-audit -r tests/e2e/requirements.txt --progress-spinner=off
+  secrets: gitleaks dir . --redact --no-banner && semgrep scan --config p/ci --error --quiet --metrics=off --disable-version-check
+
+intake:
+  mode: manual
+  sources: [chat]
+  ready: ""
+  in_progress: ""
+  review: ""
+  trello:
+    board: ""
+  github:
+    repo: ""
+  jira:
+    site: ""
+    project: ""
+  linear:
+    team: ""
+  obsidian:
+    board: ""
+  readiness_threshold: 7
+
+design:
+  figma: ""
+  style_guide: knowledge/ui-style.md
+
+pipeline:
+  profile: fast
+  base_branch: test
+  review_rounds: 3
+  branch_prefix: factory/
+  pr: true
+  auto_approve_tier0: false
+  test_planner_min_tier: 2
+  wip_limit: 2
+  protected_paths:
+    - .factory/config.yaml
+    - .factory/merge-policy.yaml
+    - .factory/knowledge/**
+
+shared_standards:
+  - repo: goldvalleysolutions/gvs-factory
+    ref: main
+    commit: 1914b1e0a6a559eee6b82b7e7751e9d584e70253
+    paths:
+      - standards/definition-of-done.md
+      - standards/ci-minutes.md
+      - standards/bot-architecture.md
+      - standards/readme-template.md
+
+models:
+  intake: medium
+  readiness: small
+  spec: large
+  build: large
+  test: medium
+  review: medium
+  approver: medium
+
+review:
+  always: [conventions]
+  surfaces:
+    ui: [ux, ui]
+    security: [security]
+    payments: [security]
+    data: [data]
+    infra: [infra]
+  skeptic_min_tier: 2
+
+budget:
+  tier0: 1
+  tier1: 4
+  tier2: 12
+  tier3: 30
+  warn_at: 1.0
+  stop_at: 1.5
+
+environments:
+  staging:
+    url: ""
+    deploy: ""
+    health: ""
+
+messaging:
+  host: auto
