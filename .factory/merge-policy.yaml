@@ -1,0 +1,29 @@
+# When the factory may merge its own pull request. Change it on the base branch with /factory-update;
+# the gate refuses a branch that edits this file.
+#
+# mode:
+#   off     the factory never checks; you review and merge every PR
+#   advise  the factory checks and the approver writes a decision, then asks you; say "merge" and it merges (start here)
+#   auto    the factory merges when the rules below and the approver both pass; otherwise it asks you one question
+mode: advise
+
+auto_merge_max_tier: 1
+merge_method: squash
+
+# Any of these surfaces, recorded at intake, sends the PR to you.
+escalate_surfaces: [security, payments, data, infra, messaging, production-data, public, product-decision, safety]
+
+# Any changed file matching these sends the PR to you.
+escalate_paths:
+  - "**/migrations/**"
+  - "**/*.sql"
+  - ".github/**"
+  - "**/Dockerfile"
+  - "bot/bot.yaml"
+  - "bot/role.md"
+  - "bot/tools/**"
+  - "bot/services/**"
+  - ".env*"
+
+escalate_over_estimate: true
+escalate_over_lines: 400
