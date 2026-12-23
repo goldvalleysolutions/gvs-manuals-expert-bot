@@ -2,10 +2,17 @@
 
 ## Software factory
 
-Do not copy factory process into this repo.
-At task start, pin goldvalleysolutions/gvs-factory `main`
-(https://github.com/goldvalleysolutions/gvs-factory/blob/main/docs/adopt.md).
-If factory source is missing or unreadable, FAIL. Do not skip factory gates.
+This repo uses the gvs-factory plugin (`factory@gvs-factory`). Start with `/factory-help`.
+If `.factory/` isn't here yet, run `/factory-initialize` first, with Gold Valley's answers from
+gvs-factory's `docs/adopt.md`. If the plugin isn't installed, stop and say so. Don't work around the
+factory's gates.
+
+The repo's factory profile is `.factory/`:
+- standards in `.factory/knowledge/`, with Gold Valley's shared standards in `.factory/knowledge/shared/`;
+- settings in `.factory/config.yaml` and `.factory/merge-policy.yaml`.
+
+Change standards and settings only through `/factory-update`. Pull requests target `test`; only the
+human merges `test` into `main`.
 
 ## Bot architecture rules (review gate)
 
@@ -17,4 +24,4 @@ Source: dev-team standard bot-architecture.md (Mike, Nov 1 2026).
 4. **Core + job layer.** A bot adds only what its job needs: role prompt, skills, tools, and the third-party integrations its job requires. Anything generic (chat, approvals, memory, admin, scheduling, storage, logging) belongs in Core.
 5. **Same shape everywhere.** All bots share the same structure and patterns (the `bot/` pack: role.md, bot.yaml, skills/, tools/, theme). There are no one-off architectures.
 
-Every bot plan and PR must pass this gate. The gvs-factory review panel checks it.
+Every bot plan and PR must pass this gate. The factory's reviewer checks it.
