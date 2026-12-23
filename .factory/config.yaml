@@ -7,11 +7,12 @@ project:
     - path: .
       role: bot
 
-# Commands matching scripts/verify-local.sh. Requires GVS_CORE_DIR pointing to gvs-core-bot.
-# build requires Docker. audit checks tests/e2e/requirements.txt (the only deps this repo declares).
+# Commands matching scripts/verify-local.sh. build requires Docker.
+# audit checks tests/e2e/requirements.txt (the only deps this repo declares).
+# lint clones Core into .e2e/core if GVS_CORE_DIR is unset (same as the e2e fixture).
 commands:
   install: ""
-  lint: ruff check bot scripts tests && shellcheck scripts/*.sh && (cd "$GVS_CORE_DIR" && python3 -m core.config.lint "$OLDPWD/bot")
+  lint: CORE=${GVS_CORE_DIR:-.e2e/core}; [ -d "$CORE/core" ] || (git clone -q https://github.com/goldvalleysolutions/gvs-core-bot.git "$CORE" && git -C "$CORE" checkout -q a04a7361718f7c02cf5d8913d4ceb45a77bfc75b); ruff check bot scripts tests && shellcheck scripts/*.sh && (cd "$CORE" && python3 -m core.config.lint "$OLDPWD/bot")
   typecheck: python -m compileall -q bot scripts tests
   test: pytest -q -p no:cacheprovider --ignore=tests/e2e tests
   e2e: GVS_E2E_REQUIRED=1 pytest tests/e2e -q -p no:cacheprovider -rs

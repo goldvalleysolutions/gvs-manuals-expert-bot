@@ -1,0 +1,12 @@
+# Default gitleaks rules, plus local-only folders that are never committed.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "local virtualenv, tool caches, and cloned Core checkout"
+paths = [
+    '''^\.venv/''',
+    '''\.(ruff|pytest)_cache/''',
+    '''__pycache__/''',
+    '''^\.e2e/''',
+]
